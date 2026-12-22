@@ -6,8 +6,8 @@
   <title>Medidor de Rentabilidad de Inversiones</title>
   <meta name="description" content="Compara depósitos a plazo y depósitos de rentabilidad variable: ganancia, retorno anualizado, retorno real, benchmark y riesgo. Gratis, en CLP o USD, en español e inglés.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f141a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://mplsolutions.github.io/Medidor_Rentabilidad_Inversiones/">
 
   <!-- Vista previa al compartir el enlace -->
@@ -34,32 +34,18 @@
   <a class="skip" href="#contenido" data-i18n="skip">Saltar al contenido</a>
 
   <header class="top">
-    <div>
-      <h1 data-i18n="title">Medidor de Rentabilidad de Inversiones</h1>
-      <p class="sub" data-i18n="subtitle">Compara depósitos a plazo y depósitos de rentabilidad variable: cuánto ganas al final del período.</p>
-    </div>
-    <div class="toolbar">
-      <label><span data-i18n="language">Idioma</span>
-        <select id="lang" autocomplete="off">
-          <option value="es" lang="es">Español</option>
-          <option value="en" lang="en">English</option>
-        </select>
-      </label>
-      <label><span data-i18n="currency">Moneda de visualización</span>
-        <select id="currency" autocomplete="off">
-          <option value="CLP">CLP</option>
-          <option value="USD">USD</option>
-        </select>
-      </label>
+    <h1 data-i18n="title">Medidor de Rentabilidad de Inversiones</h1>
+    <div class="actions">
+      <select id="currency" data-i18n-aria="currency" aria-label="Moneda de visualización" autocomplete="off">
+        <option value="CLP">CLP</option>
+        <option value="USD">USD</option>
+      </select>
+      <select id="lang" data-i18n-aria="language" aria-label="Idioma" autocomplete="off">
+        <option value="es" lang="es">Español</option>
+        <option value="en" lang="en">English</option>
+      </select>
     </div>
   </header>
-
-  <nav class="sections" data-i18n-aria="sections" aria-label="Secciones">
-    <a href="#sec-general" data-i18n="general">Parámetros generales</a>
-    <a href="#sec-inversiones" data-i18n="investments">Inversiones</a>
-    <a href="#sec-resultados" data-i18n="results">Resultados</a>
-    <a href="#sec-graficos" data-i18n="charts">Gráficos</a>
-  </nav>
 
   <noscript>
     <p class="noscript">Esta aplicación necesita JavaScript para calcular y mostrar los resultados. Actívalo en tu navegador y recarga la página.<br>
@@ -67,73 +53,72 @@
   </noscript>
 
   <main id="contenido" tabindex="-1">
-    <section class="panel" id="sec-general" aria-labelledby="h-general">
-      <h2 id="h-general" data-i18n="general">Parámetros generales</h2>
-      <div class="grid" id="general">
-        <label><span data-i18n="horizon">Horizonte de comparación (meses)</span>
-          <input type="number" id="horizon" min="1" max="360" step="1" inputmode="numeric" autocomplete="off" aria-describedby="hint-general"></label>
-        <label><span data-i18n="inflation">Inflación anual esperada (%)</span>
-          <input type="number" id="inflation" step="any" inputmode="decimal" autocomplete="off" aria-describedby="hint-general"></label>
-        <label><span data-i18n="benchName">Nombre del benchmark</span>
-          <input type="text" id="benchName" maxlength="40" autocomplete="off"></label>
-        <label><span data-i18n="benchRate">Rentabilidad anual del benchmark (%)</span>
-          <input type="number" id="benchRate" step="any" inputmode="decimal" autocomplete="off"></label>
-        <label><span data-i18n="fx">Tipo de cambio (CLP por USD)</span>
-          <input type="number" id="fx" min="1" step="any" inputmode="decimal" autocomplete="off"></label>
-      </div>
-      <p class="hint" id="hint-general">
-        <span data-i18n="hintHorizon">Todas las inversiones se comparan a este plazo. Si una vence antes, su dinero queda sin rentar hasta el horizonte.</span>
-        <span data-i18n="hintInfl">Se usa para el retorno real. Debe corresponder a la moneda de visualización.</span>
-      </p>
-      <div class="actions">
-        <button type="button" id="btnSave" data-i18n="save">Guardar (JSON)</button>
-        <button type="button" id="btnLoad" data-i18n="load">Cargar archivo</button>
-        <input type="file" id="fileInput" accept="application/json,.json" hidden>
-        <button type="button" id="btnCsv" data-i18n="csv">Exportar resultados (CSV)</button>
-        <button type="button" id="btnReset" class="ghost" data-i18n="reset">Restaurar ejemplo</button>
-        <button type="button" id="btnClear" class="ghost" data-i18n="clear">Empezar vacío</button>
-      </div>
-      <p id="status" class="status" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="panel" id="sec-inversiones" aria-labelledby="h-inversiones">
+    <section aria-labelledby="h-inversiones">
       <div class="row">
         <h2 id="h-inversiones" data-i18n="investments">Inversiones</h2>
-        <div class="actions">
-          <select id="tplSelect" data-i18n-aria="template" aria-label="Plantilla" autocomplete="off"></select>
-          <button type="button" id="btnAdd" class="primary" data-i18n="add">Agregar inversión</button>
-        </div>
+        <label class="inline"><span data-i18n="horizon">Comparar a (meses)</span>
+          <input type="number" id="horizon" min="1" max="360" step="1" inputmode="numeric" autocomplete="off" aria-describedby="hint-horizon"></label>
       </div>
       <div id="invList"></div>
+      <div class="actions">
+        <select id="tplSelect" data-i18n-aria="template" aria-label="Plantilla" autocomplete="off"></select>
+        <button type="button" id="btnAdd" class="primary" data-i18n="add">Agregar inversión</button>
+      </div>
+
+      <details class="block">
+        <summary data-i18n="assumptions">Supuestos: inflación, benchmark y tipo de cambio</summary>
+        <div class="grid">
+          <label><span data-i18n="inflation">Inflación anual esperada (%)</span>
+            <input type="number" id="inflation" step="any" inputmode="decimal" autocomplete="off" aria-describedby="hint-inflation"></label>
+          <label><span data-i18n="fx">Tipo de cambio (CLP por USD)</span>
+            <input type="number" id="fx" min="1" step="any" inputmode="decimal" autocomplete="off"></label>
+          <label><span data-i18n="benchName">Nombre del benchmark</span>
+            <input type="text" id="benchName" maxlength="40" autocomplete="off"></label>
+          <label><span data-i18n="benchRate">Rentabilidad anual del benchmark (%)</span>
+            <input type="number" id="benchRate" step="any" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <p class="hint" id="hint-horizon" data-i18n="hintHorizon">Todas las inversiones se comparan a este plazo. Si una vence antes, su dinero queda sin rentar hasta el horizonte.</p>
+        <p class="hint" id="hint-inflation" data-i18n="hintInfl">La inflación se usa para el retorno real. Debe corresponder a la moneda de visualización.</p>
+      </details>
     </section>
 
-    <section class="panel" id="sec-resultados" aria-labelledby="h-resultados">
-      <h2 id="h-resultados" data-i18n="results">Resultados</h2>
+    <section id="sec-resultados" aria-labelledby="h-resultados">
+      <div class="row">
+        <h2 id="h-resultados" data-i18n="results">Resultados</h2>
+        <label class="inline"><input type="checkbox" id="allCols" autocomplete="off"><span data-i18n="allCols">Todas las métricas</span></label>
+      </div>
       <div id="results" class="table-wrap" role="region" aria-labelledby="h-resultados" tabindex="0"></div>
       <p class="hint" data-i18n="tip">Ganancia real = valor final menos lo que habría necesitado para solo mantener el poder de compra. El retorno anualizado es una TIR que considera la fecha de cada aporte.</p>
     </section>
 
-    <section class="panel" id="sec-graficos" aria-labelledby="h-graficos">
-      <h2 id="h-graficos" data-i18n="charts">Gráficos</h2>
+    <section aria-labelledby="h-evolucion">
+      <h2 id="h-evolucion" data-i18n="ch_evolution">Evolución en el tiempo</h2>
+      <div class="chart"><canvas id="chEvolution" role="img" aria-labelledby="h-evolucion"></canvas></div>
 
-      <figure>
-        <figcaption><h3 id="h-evolucion" data-i18n="ch_evolution">Evolución en el tiempo (mediana y banda P10–P90)</h3></figcaption>
-        <div class="chart"><canvas id="chEvolution" role="img" aria-labelledby="h-evolucion"></canvas></div>
-      </figure>
-
-      <figure>
-        <figcaption><h3 id="h-comparativo" data-i18n="ch_compare">Comparativo de ganancias al final del período</h3></figcaption>
+      <details class="block">
+        <summary id="h-comparativo" data-i18n="ch_compare">Comparativo de ganancias al final del período</summary>
         <div class="chart"><canvas id="chCompare" role="img" aria-labelledby="h-comparativo"></canvas></div>
-      </figure>
+      </details>
 
-      <figure>
-        <figcaption class="row">
-          <h3 id="h-distribucion" data-i18n="ch_dist">Distribución del resultado final</h3>
-          <label class="inline"><span data-i18n="ch_pick">Inversión</span> <select id="distPick" autocomplete="off"></select></label>
-        </figcaption>
+      <details class="block">
+        <summary id="h-distribucion" data-i18n="ch_dist">Distribución del resultado final</summary>
+        <label class="inline"><span data-i18n="ch_pick">Inversión</span> <select id="distPick" autocomplete="off"></select></label>
         <div class="chart"><canvas id="chDist" role="img" aria-labelledby="h-distribucion"></canvas></div>
         <p id="distNote" class="hint" role="status"></p>
-      </figure>
+      </details>
+
+      <details class="block">
+        <summary data-i18n="data">Guardar, cargar y exportar</summary>
+        <div class="actions">
+          <button type="button" id="btnSave" data-i18n="save">Guardar (JSON)</button>
+          <button type="button" id="btnLoad" data-i18n="load">Cargar archivo</button>
+          <input type="file" id="fileInput" accept="application/json,.json" hidden>
+          <button type="button" id="btnCsv" data-i18n="csv">Exportar resultados (CSV)</button>
+          <button type="button" id="btnReset" data-i18n="reset">Restaurar ejemplo</button>
+          <button type="button" id="btnClear" data-i18n="clear">Empezar vacío</button>
+        </div>
+      </details>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
   </main>
 

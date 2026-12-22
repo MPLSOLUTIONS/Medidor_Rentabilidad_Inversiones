@@ -104,7 +104,7 @@
       case 'normal': return pfield(i, 'mean', 'mean') + pfield(i, 'sd', 'sd');
       case 'triangular': return pfield(i, 'min', 'min') + pfield(i, 'mode', 'mode') + pfield(i, 'max', 'max');
       case 'scenarios':
-        return '<div style="grid-column:1/-1">' + (i.params.sc || []).map(function (s, n) {
+        return '<div class="wide">' + (i.params.sc || []).map(function (s, n) {
           return '<div class="sc"><span class="tag">' + esc(t('scenario')) + ' ' + (n + 1) + '</span>'
             + '<label><span>' + esc(t('scRate')) + '</span><input data-s="' + n + '.r" type="number" step="any" value="' + esc(s.r) + '"></label>'
             + '<label><span>' + esc(t('scProb')) + '</span><input data-s="' + n + '.p" type="number" step="any" value="' + esc(s.p) + '"></label></div>';
@@ -113,33 +113,45 @@
     return '';
   }
 
-  function renderInvestments() {
-    var list = $('invList');
+  function summary(i) {
+    return '<strong>' + esc(i.name || t('newInv')) + '</strong><span class="meta">' + esc(money(i.amount, i.cur === 'USD' ? 'USD' : 'CLP')
+      + ' · ' + i.term + ' ' + t('months') + ' · ' + (i.dist === 'fixed' ? '' : '~') + pctFmt(Calc.meanRate(i))) + '</span>';
+  }
+
+  /* openId: inversión que debe quedar desplegada (además de las que ya lo estaban). */
+  function renderInvestments(openId) {
+    var list = $('invList'), open = {};
+    list.querySelectorAll('details[open]').forEach(function (d) { open[d.getAttribute('data-k')] = true; });
+    if (openId) open[openId] = true;
     list.innerHTML = state.investments.map(function (i) {
       var dists = ['fixed', 'uniform', 'normal', 'triangular', 'scenarios'].map(function (d) {
         return '<option value="' + d + '"' + (i.dist === d ? ' selected' : '') + '>' + esc(t('d_' + d)) + '</option>';
       }).join('');
-      return '<article class="inv" data-id="' + esc(i.id) + '">'
-        + '<div class="inv-head"><input data-f="name" type="text" value="' + esc(i.name) + '" aria-label="' + esc(t('name')) + '">'
-        + '<div class="actions"><button data-act="dup">' + esc(t('duplicate')) + '</button>'
-        + '<button class="danger" data-act="del">' + esc(t('remove')) + '</button></div></div>'
+      var more = i.id + '+', extras = i.contrib || i.dividends || i.mgmtFee || i.entryFee || !i.reinvest;
+      return '<details class="inv" data-id="' + esc(i.id) + '" data-k="' + esc(i.id) + '"' + (open[i.id] ? ' open' : '') + '>'
+        + '<summary>' + summary(i) + '</summary>'
         + '<div class="grid">'
+        + field(i, 'name', 'name', 'text')
+        + field(i, 'amount', 'amount', 'number', 'min="0" step="any"')
         + '<label><span>' + esc(t('cur')) + '</span><select data-f="cur"><option' + (i.cur === 'CLP' ? ' selected' : '') + '>CLP</option><option'
         + (i.cur === 'USD' ? ' selected' : '') + '>USD</option></select></label>'
-        + field(i, 'startDate', 'startDate', 'date')
-        + field(i, 'amount', 'amount', 'number', 'min="0" step="any"')
         + field(i, 'term', 'term', 'number', 'min="1" step="1"')
+        + '<label><span>' + esc(t('dist')) + '</span><select data-f="dist">' + dists + '</select></label>'
+        + distFields(i)
+        + '</div>'
+        + (i.dist === 'fixed' ? '' : '<p class="hint">' + esc(t('hintDist')) + '</p>')
+        + '<details class="more" data-k="' + esc(more) + '"' + (open[more] || extras ? ' open' : '') + '><summary>' + esc(t('more')) + '</summary><div class="grid">'
         + field(i, 'contrib', 'contrib', 'number', 'min="0" step="any"')
         + field(i, 'freq', 'freq', 'number', 'min="1" step="1"')
         + field(i, 'dividends', 'dividends', 'number', 'min="0" step="any"')
         + field(i, 'mgmtFee', 'mgmtFee', 'number', 'min="0" step="any"')
         + field(i, 'entryFee', 'entryFee', 'number', 'min="0" step="any"')
-        + '<label class="check"><input data-f="reinvest" type="checkbox"' + (i.reinvest ? ' checked' : '') + '><span>' + esc(t('reinvest')) + '</span></label>'
-        + '</div>'
-        + '<div class="dist"><label style="max-width:360px"><span>' + esc(t('dist')) + '</span><select data-f="dist">' + dists + '</select></label>'
-        + '<div class="grid" style="margin-top:10px">' + distFields(i) + '</div>'
-        + (i.dist === 'fixed' ? '' : '<p class="hint">' + esc(t('hintDist')) + '</p>') + '</div>'
-        + '</article>';
+        + field(i, 'startDate', 'startDate', 'date')
+        + '<label class="inline"><input data-f="reinvest" type="checkbox"' + (i.reinvest ? ' checked' : '') + '><span>' + esc(t('reinvest')) + '</span></label>'
+        + '</div></details>'
+        + '<div class="actions"><button type="button" data-act="dup">' + esc(t('duplicate')) + '</button>'
+        + '<button type="button" class="danger" data-act="del">' + esc(t('remove')) + '</button></div>'
+        + '</details>';
     }).join('');
   }
 
@@ -173,6 +185,7 @@
       inv.params.sc[+parts[0]][parts[1]] = num(el.value);
     }
     if (rerender) renderInvestments();
+    else el.closest('.inv').querySelector('summary').innerHTML = summary(inv);
     update();
   }
 
@@ -197,9 +210,9 @@
       currency: state.currency, fx: state.fx > 0 ? state.fx : 1 };
   }
 
-  function money(v) {
+  function money(v, cur) {
     if (!isFinite(v)) return '–';
-    var cur = state.currency;
+    cur = cur || state.currency;
     return new Intl.NumberFormat(state.lang === 'es' ? 'es-CL' : 'en-US', {
       style: 'currency', currency: cur, maximumFractionDigits: cur === 'USD' ? 2 : 0
     }).format(v);
@@ -216,21 +229,22 @@
     var box = $('results');
     if (!results.length) { box.innerHTML = '<p class="hint">' + esc(t('empty')) + '</p>'; return; }
     var best = results.reduce(function (a, b) { return b.realGain > a.realGain ? b : a; });
-    var cols = ['c_name', 'c_invested', 'c_final', 'c_range', 'c_gain', 'c_simple', 'c_annual', 'c_realGain', 'c_realAnnual',
-      'c_vsBench', 'c_risk', 'c_pLoss', 'c_pInfl'];
-    var head = '<tr>' + cols.map(function (c) { return '<th>' + esc(t(c)) + '</th>'; }).join('') + '</tr>';
+    var cols = ['c_name', 'c_gain', 'c_annual', 'c_realGain', 'c_final', 'c_invested'];
+    var extra = ['c_range', 'c_simple', 'c_realAnnual', 'c_vsBench', 'c_risk', 'c_pLoss', 'c_pInfl'];
+    var head = '<tr>' + cols.concat(extra).map(function (c, n) { return (n < cols.length ? '<th>' : '<th class="extra">') + esc(t(c)) + '</th>'; }).join('') + '</tr>';
     var rows = results.map(function (r) {
       var range = r.stochastic ? money(r.final.p10) + ' – ' + money(r.final.p90) : '–';
       var pl = r.stochastic ? pctFmt(r.probLoss * 100, 0) : '–', pi = r.stochastic ? pctFmt(r.probBelowInfl * 100, 0) : (r.realGain < 0 ? '100%' : '0%');
       return '<tr><td>' + esc(r.name) + (r === best ? '<span class="badge">' + esc(t('best')) + '</span>' : '') + '</td>'
-        + '<td>' + money(r.invested) + '</td><td>' + money(r.final.p50) + '</td><td>' + range + '</td>'
         + '<td class="' + cls(r.gain) + '">' + money(r.gain) + '</td>'
-        + '<td class="' + cls(r.simplePct) + '">' + pctFmt(r.simplePct) + '</td>'
         + '<td class="' + cls(r.annualPct) + '">' + pctFmt(r.annualPct, 2) + '</td>'
         + '<td class="' + cls(r.realGain) + '">' + money(r.realGain) + '</td>'
-        + '<td class="' + cls(r.realAnnualPct) + '">' + pctFmt(r.realAnnualPct, 2) + '</td>'
-        + '<td class="' + cls(r.vsBench) + '">' + money(r.vsBench) + '</td>'
-        + '<td>' + (r.stochastic ? money(r.risk) : '–') + '</td><td>' + pl + '</td><td>' + pi + '</td></tr>';
+        + '<td>' + money(r.final.p50) + '</td><td>' + money(r.invested) + '</td>'
+        + '<td class="extra">' + range + '</td>'
+        + '<td class="extra ' + cls(r.simplePct) + '">' + pctFmt(r.simplePct) + '</td>'
+        + '<td class="extra ' + cls(r.realAnnualPct) + '">' + pctFmt(r.realAnnualPct, 2) + '</td>'
+        + '<td class="extra ' + cls(r.vsBench) + '">' + money(r.vsBench) + '</td>'
+        + '<td class="extra">' + (r.stochastic ? money(r.risk) : '–') + '</td><td class="extra">' + pl + '</td><td class="extra">' + pi + '</td></tr>';
     }).join('');
     box.innerHTML = '<table><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>';
   }
@@ -355,7 +369,7 @@
     $('invList').addEventListener('click', onClick);
     $('btnAdd').addEventListener('click', function () {
       var inv = template($('tplSelect').value); inv.name = t('tpl_' + $('tplSelect').value);
-      state.investments.push(inv); renderInvestments(); update();
+      state.investments.push(inv); renderInvestments(inv.id); update();
     });
 
     $('btnSave').addEventListener('click', function () { download('inversiones.json', JSON.stringify(state, null, 2), 'application/json'); });
